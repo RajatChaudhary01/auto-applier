@@ -1,0 +1,4 @@
+#!/bin/sh
+# Shortcut for the auto-applier CLI:  ./aa run   ./aa login naukri   ./aa review   ./aa --help
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT/automation" && exec "$ROOT/.venv/bin/python" -m app.run "$@"

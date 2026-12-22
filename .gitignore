@@ -1,0 +1,25 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# runtime data: sessions, job DB, debug dumps - personal, never commit
+data/browser/
+data/jobs.db
+data/jobs_export.csv
+data/debug/
+data/logs/*
+data/output/*
+data/resumes_pdf/
+data/sessions/*
+data/applications_tracker.csv
+!data/logs/.gitkeep
+!data/output/.gitkeep
+!data/sessions/.gitkeep
+
+# personal files
+resumes/*
+!resumes/.gitkeep
+data/reports/
+data/*.bak*
