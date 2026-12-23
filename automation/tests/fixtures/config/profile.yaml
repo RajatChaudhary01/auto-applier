@@ -18,9 +18,9 @@ candidate:
   graduation_year: 2024
 
   # ---- fill these in. Questions that need them go to manual review until you do. ----
-  current_ctc_lpa: null          # e.g. 8
-  expected_ctc_lpa: null         # e.g. 14
-  notice_period_days: null       # e.g. 30 / 60 / 90 (0 = immediate)
+  current_ctc_lpa: 8          # e.g. 8
+  expected_ctc_lpa: 14         # e.g. 14
+  notice_period_days: 30       # e.g. 30 / 60 / 90 (0 = immediate)
   willing_to_relocate: true      # to the cities in search.locations
   # ----------------------------------------------------------------------------------
 
@@ -56,6 +56,7 @@ search:
   max_results_per_query: 40
 
 matching:
+  skill_aliases: {"k8s": "kubernetes", "aks": "kubernetes", "eks": "kubernetes", "amazon web services": "aws"}
   # A job's title must contain at least one of these (case-insensitive) to be considered.
   title_include: ["devops", "sre", "site reliability", "reliability", "cloud", "platform", "infrastructure",
                   "kubernetes", "k8s", "azure", "aws", "gcp", "ci/cd", "build", "release", "observability",

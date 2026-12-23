@@ -19,6 +19,7 @@ import re
 from urllib.parse import quote
 
 from app.browser import pause
+from app.config import platform_settings
 from app.models import Job, ApplyResult, MANUAL, EXTERNAL, ALREADY, FAILED, CLOSED
 from app.platforms.base import Platform
 
@@ -61,12 +62,13 @@ class LinkedIn(Platform):
     def search(self, query: str, location: str, limit: int) -> list:
         loc = LOCATIONS.get(location.lower(), location)
         extra = "&f_WT=2" if location.lower() == "remote" else ""
+        levels = "%2C".join(map(str, platform_settings(self.name).get("experience_levels") or [2, 3]))
         jobs, seen = [], set()
         for start in range(0, limit, 25):
             url = (f"{BASE}/jobs/search/?keywords={quote(query)}&location={quote(loc)}"
-                   f"&f_AL=true&f_TPR=r604800&f_E=2%2C3&sortBy=R&start={start}{extra}")
+                   f"&f_AL=true&f_TPR=r604800&f_E={levels}&sortBy=R&start={start}{extra}")
             # sortBy=R (relevance): with DD ("most recent") LinkedIn matches keywords so loosely
-            # that a DevOps search returns Python/QA jobs.
+            # that searches return unrelated roles.
             self.goto(url, wait_ms=4000)
             self._scroll_results()
             cards = self.page.evaluate(r"""() => {

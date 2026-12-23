@@ -19,6 +19,8 @@ data/applications_tracker.csv
 !data/sessions/.gitkeep
 
 # personal files
+config/profile.yaml
+config/answers.yaml
 resumes/*
 !resumes/.gitkeep
 data/reports/

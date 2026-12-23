@@ -13,7 +13,7 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-from app.config import PROFILE, RESUMES_DIR, RESUME_PDF_DIR
+from app.config import DEFAULT_RESUME, PROFILE, RESUMES_DIR, RESUME_PDF_DIR
 from app.resume_utils import read_resume_text
 
 logger = logging.getLogger("resumes")
@@ -35,7 +35,7 @@ def problems(variant: str) -> list:
 def usable_variant(variant: str) -> str:
     if variant in PROFILE["resumes"] and not problems(variant):
         return variant
-    default = PROFILE["resumes"].get("default", "cloud_devops")
+    default = DEFAULT_RESUME
     if variant != default:
         logger.warning("resume '%s' has placeholders %s - using '%s' instead", variant, problems(variant), default)
     if problems(default):

@@ -16,7 +16,7 @@ from typing import Optional
 
 import requests
 
-from app.config import LLM, OLLAMA_HOST, CANDIDATE, ANSWERS, PROFILE, RESUMES_DIR
+from app.config import DEFAULT_RESUME, LLM, OLLAMA_HOST, CANDIDATE, ANSWERS, PROFILE, RESUMES_DIR
 from app.resume_utils import read_resume_text
 
 logger = logging.getLogger("llm")
@@ -42,7 +42,7 @@ def available() -> bool:
 @lru_cache(maxsize=1)
 def _facts() -> str:
     cand = {k: v for k, v in CANDIDATE.items() if v is not None}
-    default = PROFILE["resumes"].get("default", "cloud_devops")
+    default = DEFAULT_RESUME
     resume = read_resume_text(RESUMES_DIR / Path(PROFILE["resumes"][default]["file"]).name)
     return (f"CANDIDATE PROFILE (JSON): {json.dumps(cand)}\n"
             f"YEARS OF EXPERIENCE PER SKILL: {json.dumps(ANSWERS.get('skill_years', {}))}\n\n"

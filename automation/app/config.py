@@ -4,7 +4,7 @@ from pathlib import Path
 import yaml
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-CONFIG_DIR = BASE_DIR / "config"
+CONFIG_DIR = Path(os.environ.get("AUTO_APPLIER_CONFIG_DIR") or BASE_DIR / "config")
 DATA_DIR = BASE_DIR / "data"
 RESUMES_DIR = BASE_DIR / "resumes"
 
@@ -16,7 +16,11 @@ RESUME_PDF_DIR = DATA_DIR / "resumes_pdf"
 
 
 def _load_yaml(name: str) -> dict:
-    with open(CONFIG_DIR / name) as f:
+    path = CONFIG_DIR / name
+    if not path.exists():
+        example = name.replace(".yaml", ".example.yaml")
+        raise SystemExit(f"Missing {path}. Create it first:  cp config/{example} config/{name}")
+    with open(path) as f:
         return yaml.safe_load(f) or {}
 
 
@@ -46,6 +50,9 @@ LLM = PROFILE.get("llm", {})
 NOTIFY = PROFILE.get("notify", {})
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", LLM.get("ollama_host", "http://localhost:11434"))
+
+
+DEFAULT_RESUME = PROFILE["resumes"]["default"]
 
 
 def platform_settings(name: str) -> dict:

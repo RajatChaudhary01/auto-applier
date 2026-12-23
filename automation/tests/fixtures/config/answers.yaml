@@ -1,0 +1,169 @@
+# Answers to screening questions, used by every platform's application form.
+#
+# How a question gets answered (app/answers.py):
+#   1. "How many years of experience with <skill>?"  -> skill_years below
+#   2. the first rule whose `match` regex hits the question text
+#   3. the optional LLM (config/profile.yaml: llm), only for free-text questions,
+#      only from facts in your profile/resume
+#   4. otherwise the job goes to manual review, and the question shows up in
+#      `python -m app.run questions` so you can add a rule here.
+#
+# Answers can reference profile values with {candidate.field}. If that field is
+# null in profile.yaml the rule counts as unanswered (never guessed).
+
+# Years of hands-on experience per skill. Keep these honest: recruiters check.
+skill_years:
+  azure: 2
+  azure devops: 2
+  aws: 2
+  gcp: 2
+  google cloud: 2
+  kubernetes: 2
+  k8s: 2
+  docker: 2
+  containers: 2
+  helm: 2
+  jenkins: 2
+  ci/cd: 2
+  cicd: 2
+  devops: 2
+  devsecops: 2
+  git: 2
+  github: 2
+  gitlab: 2
+  linux: 2
+  unix: 2
+  python: 2
+  bash: 2
+  shell: 2
+  scripting: 2
+  prometheus: 2
+  grafana: 2
+  monitoring: 2
+  observability: 2
+  terraform: 2
+  ansible: 2
+  arm templates: 2
+  cloudformation: 2
+  infrastructure as code: 2
+  iac: 2
+  cloud: 2
+  sre: 2
+  site reliability: 2
+  microservices: 2
+  windows server: 2
+  power automate: 2
+unknown_skill_years: 0      # honest default for a skill not listed above
+
+rules:
+  # --- totals ---
+  - match: ["total (years of )?(work |professional |relevant |it )?experience", "how many years of (work |professional |relevant |total )?experience do you have\\??$", "^experience( in years)?$", "years of experience$", "overall (years of )?(professional |work |it )?experience", "overall yoe", "total yoe", "^(what is your )?yoe\\??$"]
+    answer: "{candidate.experience_years}"
+
+  # --- compensation / notice ---
+  - match: ["current (total |overall )?(annual )?(ctc|salary|compensation|annual|package)", "present (ctc|salary)", "\\bcctc\\b"]
+    answer: "{candidate.current_ctc_lpa}"
+    kind: lpa
+  - match: ["expected (total |overall )?(annual )?(ctc|salary|compensation|package)", "salary expectation", "\\bectc\\b", "desired (salary|pay)"]
+    answer: "{candidate.expected_ctc_lpa}"
+    kind: lpa
+  - match: ["notice period", "how soon can you join", "how soon (can )?you (can )?join", "available to join", "\\bnp\\b", "\\blwd\\b", "earliest (date|you can) (to )?join", "when can you (start|join)", "joining (time|date)"]
+    answer: "{candidate.notice_period_days}"
+    kind: days
+  - match: ["immediate(ly)? (join|joiner|available)", "serving notice", "can you join (immediately|within)"]
+    answer: "{candidate.notice_period_days}"
+    kind: immediate
+
+  # --- eligibility ---
+  - match: ["authori[sz]ed to work", "legally (allowed|eligible|permitted) to work", "right to work", "work permit", "eligible to work in india", "eligibility to work"]
+    answer: "Yes"
+  - match: ["require (visa )?sponsorship", "need (visa )?sponsorship", "visa sponsorship", "h-?1b"]
+    answer: "No"
+  - match: ["background (check|verification)", "drug (test|screen)"]
+    answer: "Yes"
+  - match: ["master'?s|\\bm\\.?tech\\b|\\bmba\\b|post ?graduat|\\bph\\.?d\\b|doctorate"]
+    answer: "No"
+  - match: ["bachelor'?s degree", "\\bb\\.?e\\b|\\bb\\.?tech\\b|engineering degree", "completed .*degree", "\\bgraduate\\b"]
+    answer: "Yes"
+  - match: ["highest (level of )?(education|qualification)", "^education$", "degree"]
+    answer: "{candidate.degree}"
+  - match: ["graduation year", "year of (passing|graduation)", "passed out"]
+    answer: "{candidate.graduation_year}"
+
+  # --- location / work mode ---
+  - match: ["relocat"]
+    answer: "{candidate.willing_to_relocate}"
+    kind: yesno
+  - match: ["comfortable (working|to work) (from|in) (the )?office", "work from office", "onsite|on-site", "hybrid", "commut"]
+    answer: "Yes"
+  # not yes/no questions that merely mention it ("are you eligible to work ... from your current location?")
+  - match: ["^(?!(are|do|can|will|would|have|is) you\\b).*current (city|location)", "where are you (currently )?(based|located)", "^location$", "^location \\(city( only)?\\)$", "^city$"]
+    answer: "{candidate.city}"
+  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) hyderabad"]
+    answer: "Yes"
+  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) (bangalore|bengaluru|pune|mumbai|chennai|delhi|ncr|gurgaon|gurugram|noida|kolkata)"]
+    answer: "No"
+  - match: ["^location \\(city, ?state(, ?country)?\\)$", "city, state(,| and) country"]
+    answer: "Hyderabad, Telangana, India"
+  - match: ["preferred (job )?location", "preferred city"]
+    answer: "Hyderabad"
+  - match: ["shift", "night shift", "rotational", "on[- ]call"]
+    answer: "Yes"
+
+  # --- contact / identity ---
+  - match: ["^(full )?name$", "your (full )?name"]
+    answer: "{candidate.name}"
+  - match: ["first name"]
+    answer: "{candidate.first_name}"
+  - match: ["last name|surname"]
+    answer: "{candidate.last_name}"
+  - match: ["e-?mail"]
+    answer: "{candidate.email}"
+  - match: ["mobile|phone|contact number"]
+    answer: "{candidate.phone_national}"
+  - match: ["postal code", "pin ?code", "zip ?code", "^pin$"]
+    answer: "{candidate.postal_code}"
+  - match: ["interview on (a )?saturday", "saturday .*interview"]
+    answer: "Yes"
+  - match: ["linkedin"]
+    answer: "{candidate.linkedin}"
+  - match: ["github|portfolio|website"]
+    answer: "{candidate.github}"
+  - match: ["current (company|employer|organi[sz]ation)"]
+    answer: "{candidate.current_company}"
+  - match: ["current (job )?(title|designation|role)"]
+    answer: "{candidate.current_title}"
+
+  # --- free-text notes ---
+  - match: ["cover letter", "note to (the )?hiring", "message to (the )?(hiring|recruiter)", "what interests you",
+            "why (are you|do you want|would you like|you('re| are)) .*(interested|join|good fit|apply)",
+            "why should we hire", "tell us (a bit )?about yourself", "introduce yourself", "^(add a )?note$", "^message$", "^summary$"]
+    answer: "{candidate.cover_note}"
+
+  # --- consent checkboxes / misc ---
+  - match: ["i (agree|accept|consent|confirm)", "terms (and|&) conditions", "privacy policy", "acknowledge"]
+    answer: "Yes"
+  - match: ["certif(ied|ication)"]
+    answer: "No"
+  - match: ["how did you hear"]
+    answer: "Job portal"
+  - match: ["reasonable adjustments?", "accommodations? (during|for) the (interview|application)"]
+    answer: "No"
+  - match: ["gender", "disability", "veteran", "ethnicity", "race", "caste", "religion", "marital"]
+    answer: "Prefer not to say"
+  - match: ["employed (with|by|in) (the )?(government|govt)", "government (or )?(psu|undertaking|organi[sz]ation)"]
+    answer: "No"
+  - match: ["^if yes,? .*(employee|emp\\.?) ?id"]
+    answer: "NA"
+  - match: ["contract or (a )?permanent", "permanent or (a )?contract"]
+    answer: "Permanent"
+  - match: ["relatives? (who )?works? (for|at|in)", "(connection|relatives?|friends?) with anyone (currently )?(employed|working)",
+            "references? (in|at|within) (?!yourcompany)", "currently employed (with|by|at) (?!yourcompany)"]
+    answer: "No"
+  - match: ["at least 18( years)?"]
+    answer: "Yes"
+  # replace "yourcompany" above and below with your employer, lower case
+  - match: ["(been|ever been) employed (by|with) (?!yourcompany)", "ex-?employee of (?!yourcompany)"]
+    answer: "No"
+  - match: ["date of birth|\\bdob\\b|\\bage\\b"]
+    answer: null            # never auto-answered -> manual review

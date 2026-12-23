@@ -1,10 +1,5 @@
-"""Tests assume 2 years per listed skill, whatever config/answers.yaml currently claims."""
-import pytest
+"""Tests run against their own sample config, so editing yours never breaks them."""
+import os
+from pathlib import Path
 
-from app.config import ANSWERS
-
-
-@pytest.fixture(autouse=True)
-def sample_skill_years(monkeypatch):
-    for skill in ANSWERS["skill_years"]:
-        monkeypatch.setitem(ANSWERS["skill_years"], skill, 2)
+os.environ["AUTO_APPLIER_CONFIG_DIR"] = str(Path(__file__).parent / "fixtures" / "config")

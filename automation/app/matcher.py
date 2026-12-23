@@ -14,18 +14,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
-from app.config import CANDIDATE, MATCHING, PROFILE
+from app.config import CANDIDATE, DEFAULT_RESUME, MATCHING, PROFILE, SEARCH
 from app.models import Job
 
-# skill aliases -> canonical core skill
+# generic skill aliases; add your field's own under matching.skill_aliases
 _ALIASES = {
-    "k8s": "kubernetes", "aks": "kubernetes", "eks": "kubernetes", "gke": "kubernetes", "openshift": "kubernetes",
-    "microsoft azure": "azure", "windows azure": "azure",
-    "amazon web services": "aws", "google cloud": "gcp", "google cloud platform": "gcp",
-    "cicd": "ci/cd", "ci cd": "ci/cd", "continuous integration": "ci/cd",
-    "shell": "bash", "shell scripting": "bash", "unix": "linux",
-    "github action": "github actions", "iac": "terraform",
-    "site reliability": "sre", "reliability engineering": "sre",
+    **{"ms excel": "excel", "microsoft excel": "excel", "js": "javascript"},
+    **(MATCHING.get("skill_aliases") or {}),
 }
 
 
@@ -62,7 +57,7 @@ def _found_skills(text: str) -> set:
 
 def pick_variant(title: str) -> str:
     t = title.lower()
-    best, best_hits = PROFILE["resumes"].get("default", "cloud_devops"), 0
+    best, best_hits = DEFAULT_RESUME, 0
     for variant, meta in PROFILE["resumes"].items():
         if not isinstance(meta, dict):
             continue
@@ -118,8 +113,7 @@ def score_job(job: Job) -> Match:
     skill_pts = min(50, round(len(skills) / 7 * 50))
     reasons.append(f"skills {len(skills)}: {', '.join(sorted(skills)) or '-'}")
 
-    strong = ("devops", "sre", "site reliability", "cloud engineer", "platform engineer", "kubernetes",
-              "infrastructure engineer", "cloud devops", "azure devops")
+    strong = [q.lower() for q in SEARCH["queries"]]     # the roles you actually search for
     title_pts = 25 if any(k in title for k in strong) else 15
     reasons.append(f"title {title_pts}/25")
 

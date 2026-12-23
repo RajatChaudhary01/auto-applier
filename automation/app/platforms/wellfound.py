@@ -12,14 +12,22 @@ protection - keep the browser headful and the cap low.
 import json
 import re
 
+from app.config import platform_settings
 from app.models import Job, ApplyResult, MANUAL, SKIPPED
 from app.platforms.base import Platform, find_dicts, dig
 from app.textutil import html_to_text, parse_salary_lpa
 
 BASE = "https://wellfound.com"
 LOCATION_REFUSED = r"does not support the locations|not accepting applications from your current location"
-ROLE_SLUGS = {"devops": "devops-engineer", "site reliability": "site-reliability-engineer", "sre": "site-reliability-engineer",
-              "cloud": "cloud-engineer", "platform": "devops-engineer", "kubernetes": "devops-engineer"}
+
+
+def role_slug(query: str) -> str:
+    """"Data Analyst" -> "data-analyst"; override with platforms.wellfound.slugs."""
+    q = query.lower()
+    for key, slug in (platform_settings("wellfound").get("slugs") or {}).items():
+        if key.lower() in q:
+            return slug
+    return re.sub(r"[^a-z0-9]+", "-", q).strip("-")
 
 
 class Wellfound(Platform):
@@ -32,11 +40,11 @@ class Wellfound(Platform):
         return "login" not in self.page.url and not self.login_prompt_visible()
 
     def search_key(self, query: str, location: str):
-        slug = next((v for k, v in ROLE_SLUGS.items() if k in query.lower()), None)
+        slug = role_slug(query)
         return (slug, location.lower())
 
     def search(self, query: str, location: str, limit: int) -> list:
-        slug = next((v for k, v in ROLE_SLUGS.items() if k in query.lower()), None)
+        slug = role_slug(query)
         if not slug:
             return []
         loc = location.lower()

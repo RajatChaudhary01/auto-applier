@@ -13,46 +13,8 @@
 
 # Years of hands-on experience per skill. Keep these honest: recruiters check.
 skill_years:
-  azure: 0
-  azure devops: 0
-  aws: 0
-  gcp: 0
-  google cloud: 0
-  kubernetes: 0
-  k8s: 0
-  docker: 0
-  containers: 0
-  helm: 0
-  jenkins: 0
-  ci/cd: 0
-  cicd: 0
-  devops: 0
-  devsecops: 0
-  git: 0
-  github: 0
-  gitlab: 0
-  linux: 0
-  unix: 0
-  python: 0
-  bash: 0
-  shell: 0
-  scripting: 0
-  prometheus: 0
-  grafana: 0
-  monitoring: 0
-  observability: 0
-  terraform: 0
-  ansible: 0
-  arm templates: 0
-  cloudformation: 0
-  infrastructure as code: 0
-  iac: 0
-  cloud: 0
-  sre: 0
-  site reliability: 0
-  microservices: 0
-  windows server: 0
-  power automate: 0
+  your skill: 0
+  another skill: 0
 unknown_skill_years: 0      # honest default for a skill not listed above
 
 rules:
@@ -99,14 +61,14 @@ rules:
   # not yes/no questions that merely mention it ("are you eligible to work ... from your current location?")
   - match: ["^(?!(are|do|can|will|would|have|is) you\\b).*current (city|location)", "where are you (currently )?(based|located)", "^location$", "^location \\(city( only)?\\)$", "^city$"]
     answer: "{candidate.city}"
-  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) hyderabad"]
+  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) yourcity"]
     answer: "Yes"
-  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) (bangalore|bengaluru|pune|mumbai|chennai|delhi|ncr|gurgaon|gurugram|noida|kolkata)"]
+  - match: ["are you (currently )?(in|based (in|out of)|located in|residing in|living in) (othercity1|othercity2)"]
     answer: "No"
   - match: ["^location \\(city, ?state(, ?country)?\\)$", "city, state(,| and) country"]
-    answer: "Hyderabad, Telangana, India"
+    answer: "{candidate.location}"
   - match: ["preferred (job )?location", "preferred city"]
-    answer: "Hyderabad"
+    answer: "{candidate.city}"
   - match: ["shift", "night shift", "rotational", "on[- ]call"]
     answer: "Yes"
 

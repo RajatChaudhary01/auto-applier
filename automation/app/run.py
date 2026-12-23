@@ -284,6 +284,10 @@ def main(argv=None):
     if args.headless:
         from app.config import BROWSER
         BROWSER["headless"] = True
+    unedited = (CANDIDATE.get("name") == "Your Name" or CANDIDATE.get("email") == "you@example.com"
+                or "REPLACE THIS" in str(CANDIDATE.get("cover_note")))
+    if unedited and args.cmd in ("run", "check"):
+        raise SystemExit("config/profile.yaml still has example values (name, email or cover_note). Edit it first.")
     missing = [k for k in ("current_ctc_lpa", "expected_ctc_lpa", "notice_period_days") if CANDIDATE.get(k) is None]
     if missing and args.cmd in ("run", "check"):
         logging.getLogger("run").warning("profile.yaml candidate.%s not set - those questions go to manual review",

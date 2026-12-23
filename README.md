@@ -1,16 +1,23 @@
-# Auto Applier: Cloud/DevOps/SRE job applications across 8 portals
+# Auto Applier
 
-Searches, scores and applies to Cloud / DevOps / SRE / Platform roles (Hyderabad,
-Bangalore, Pune, Remote; 15+ LPA) on **Naukri, LinkedIn (Easy Apply), Instahyre,
-Hirist, Foundit, Cutshort, Indeed and Wellfound**, from one local command.
+[![tests](https://github.com/RajatChaudhary01/auto-applier/actions/workflows/tests.yml/badge.svg)](https://github.com/RajatChaudhary01/auto-applier/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Before your first run
+**Search, score and apply to jobs on 8 Indian job portals from one command, running on your own machine.**
 
-- Edit `config/profile.yaml`: your details, CTC, notice period, cover note, cities, job titles.
-- Edit `config/answers.yaml`: set `skill_years` to your real experience (all start at 0),
-  replace `yourcompany`, and check the yes/no rules (location, relocation, shifts).
-- Put your resumes at `resumes/cloud_devops.docx` and `resumes/sre.docx`.
-- Leave `automation.submit: false` until you have reviewed a dry run.
+Naukri, LinkedIn (Easy Apply), Instahyre, Hirist, Foundit, Cutshort, Indeed and Wellfound.
+
+- **Any role**: job titles, skills, salary floor and cities are all config.
+- **Dry run by default**: nothing is submitted until you turn it on.
+- **Doesn't guess**: a screening question without an answer goes to your manual list.
+- **Local**: your data stays on your machine; you log in to each site yourself.
+
+> [!WARNING]
+> Several of these sites, including LinkedIn and Indeed, prohibit automated use and can
+> restrict or ban your account. Use it at your own risk, keep the daily caps low, and
+> read what it is about to send before going live.
+
+Job sites change often. If a platform stops working, please open an issue.
 
 ## How it works
 
@@ -40,29 +47,36 @@ Hirist, Foundit, Cutshort, Indeed and Wellfound**, from one local command.
 - **Safe resumes.** Uploads a PDF of the matching resume variant, and refuses any
   resume that still contains placeholders like `[ADD %]`.
 
-## Setup (once)
+## Setup
+
+You need Python 3.10+, Google Chrome, and LibreOffice (optional, converts your resume to PDF).
 
 ```bash
-cd auto_applier
+git clone https://github.com/RajatChaudhary01/auto-applier.git
+cd auto-applier
 python3 -m venv .venv && .venv/bin/pip install -r automation/requirements.txt
-.venv/bin/playwright install chromium        # only needed for the tests; runs use Google Chrome
-cp .env.example .env                          # Telegram token/chat id (optional)
+.venv/bin/playwright install chromium
+cp config/profile.example.yaml config/profile.yaml
+cp config/answers.example.yaml config/answers.yaml
+cp .env.example .env        # optional: Telegram summaries
 ```
 
-1. **Fill in `config/profile.yaml` → `candidate`:** `current_ctc_lpa`,
-   `expected_ctc_lpa`, `notice_period_days`. Until then, every CTC/notice question
-   goes to manual review.
-2. Check `config/answers.yaml → skill_years`. Those are the years you'll claim per
-   skill, so keep them honest.
-3. Log in to each platform once (a Chrome window opens for each):
+Then:
+
+1. **`config/profile.yaml`**: your details, CTC, notice period, cover note, job titles,
+   skills and cities. [`examples/`](examples) has starting points for software
+   development, DevOps, data analysis and digital marketing. Any other role works too.
+2. **`config/answers.yaml`**: your real years per skill, and replace `yourcity`,
+   `othercity1` and `yourcompany`.
+3. **Resume**: save it as `resumes/resume.docx` (or the file names you set under `resumes:`).
+4. **Log in** once per platform; disable the ones you don't want in `profile.yaml`:
    ```bash
-   ./aa login naukri linkedin instahyre hirist foundit cutshort indeed wellfound
+   ./aa login naukri linkedin instahyre
    ```
-4. Verify each platform against the live site (never submits):
-   ```bash
-   ./aa check            # or: ./aa check naukri
-   ```
-   Anything unexpected saves a screenshot + HTML in `data/debug/`.
+5. **Check** against the live sites without submitting: `./aa check`
+
+Your `config/profile.yaml`, `config/answers.yaml`, resumes and job data are all
+git-ignored, so a fork or pull request does not publish them.
 
 ## Daily use
 
@@ -77,6 +91,7 @@ cp .env.example .env                          # Telegram token/chat id (optional
 
 Recommended rollout: dry-run for a day or two, read `./aa review`, fix answers,
 then go live with the default caps (40/day total; LinkedIn 8, Wellfound 5).
+`./aa` is a shell script: use Linux, macOS or WSL.
 
 ### Scheduling (optional)
 
@@ -84,7 +99,7 @@ The browser runs headful by default (less bot-flagging), so schedule it for when
 you're logged into the desktop. Example crontab (`crontab -e`), weekdays 10:30:
 
 ```
-30 10 * * 1-5  DISPLAY=:0 /path/to/auto_applier/aa run --yes >> /path/to/auto_applier/data/logs/cron.log 2>&1
+30 10 * * 1-5  DISPLAY=:0 /path/to/auto-applier/aa run --yes >> /path/to/auto-applier/data/logs/cron.log 2>&1
 ```
 
 ## Network requirement
@@ -125,7 +140,8 @@ unanswered questions. Residual account risk remains, especially on LinkedIn.
 aa                         CLI wrapper (./aa --help)
 config/profile.yaml        you, targets, matching rules, caps, platforms
 config/answers.yaml        screening-question answers + per-skill years
-resumes/                   Cloud/DevOps + SRE resume variants (.docx)
+examples/                  starter search/matching settings per profession
+resumes/                   your resume(s), .docx (never committed)
 automation/app/
   run.py                   CLI          pipeline.py   daily run
   matcher.py               scoring      answers.py    question engine
@@ -135,3 +151,11 @@ automation/app/
 automation/tests/          offline tests: cd automation && ../.venv/bin/python -m pytest -q tests
 data/                      jobs.db, browser profiles, debug dumps, logs (gitignored)
 ```
+
+## Contributing
+
+Fixes for broken platforms and new example profiles are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)

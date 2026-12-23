@@ -7,15 +7,13 @@ the configured queries onto the slugs below.
 Apply: needs login; generic Apply-button flow (unverified until first check run).
 """
 
+import re
+
+from app.config import platform_settings
 from app.models import Job, ApplyResult
 from app.platforms.base import Platform
 from app.textutil import html_to_text, rupees_to_lpa
 
-# slugs that exist on cutshort.io/jobs/<slug>-jobs (checked 2026-10-14)
-QUERY_SLUGS = {
-    "devops": "devops", "site reliability": "devops", "sre": "devops", "platform": "devops",
-    "kubernetes": "kubernetes", "azure": "windows-azure", "cloud": "cloud-computing",
-}
 CITY_SLUGS = {"hyderabad": "hyderabad", "bangalore": "bangalore-bengaluru", "bengaluru": "bangalore-bengaluru",
               "pune": "pune", "chennai": "chennai", "mumbai": "mumbai", "delhi": "delhi-ncr-gurgaon-noida"}
 
@@ -44,11 +42,14 @@ class Cutshort(Platform):
         return "redirect_url" not in self.page.url and not self.login_prompt_visible()
 
     def _slug(self, query: str):
+        """Cutshort lists by skill slug: platforms.cutshort.slugs maps a query to one,
+        otherwise the query minus its job-title word is tried."""
         q = query.lower()
-        for key, slug in QUERY_SLUGS.items():
-            if key in q:
+        for key, slug in (platform_settings(self.name).get("slugs") or {}).items():
+            if key.lower() in q:
                 return slug
-        return None
+        q = re.sub(r"(engineer|developer|executive|specialist|manager)", "", q)
+        return re.sub(r"[^a-z0-9]+", "-", q).strip("-") or None
 
     def search_key(self, query: str, location: str):
         return (self._slug(query), location.lower())

@@ -1,0 +1,104 @@
+candidate:
+  name: Your Name
+  first_name: Your
+  last_name: Name
+  email: you@example.com
+  phone: "+91-90000-00000"
+  phone_national: "9000000000"
+  location: Bangalore, India
+  city: Bangalore
+  postal_code: "560000"
+  linkedin: https://linkedin.com/in/your-handle
+  github: https://github.com/your-handle
+  experience_years: 0            # total professional experience
+  current_title: "Your current title"
+  current_company: "Your Company"
+  education: "Your degree, university, years"
+  degree: "Your degree"
+  graduation_year: 2024
+
+  # ---- fill these in. Questions that need them go to manual review until you do. ----
+  current_ctc_lpa: null          # e.g. 8
+  expected_ctc_lpa: null         # e.g. 14
+  notice_period_days: null       # e.g. 30 / 60 / 90 (0 = immediate)
+  willing_to_relocate: true      # to the cities in search.locations
+  # ----------------------------------------------------------------------------------
+
+  # Used for "note to hiring manager" / cover-letter text boxes. Rewrite with your own facts.
+  cover_note: >-
+    REPLACE THIS with two or three sentences about your real experience.
+
+resumes:
+  # One or more .docx files. A job gets the variant whose title_keywords match its title best.
+  main:
+    file: resumes/resume.docx
+    title_keywords: []
+  default: main
+
+search:
+  # Search queries sent to each platform (each one x each location). See examples/ for ideas.
+  queries:
+    - "Your Job Title"
+  locations: ["Bangalore", "Remote"]
+  posted_within_days: 7
+  max_results_per_query: 40
+
+matching:
+  # A job's title must contain at least one of these (case-insensitive) to be considered.
+  title_include: ["your job title"]
+  # ...and none of these.
+  title_exclude: ["intern", "trainee"]
+  text_exclude: ["unpaid", "internship", "contract to hire", "6 months contract", "c2h"]
+  # Companies never applied to (case-insensitive, whole words in the company name).
+  company_exclude: []
+  # At most this many applications per company (any platform) within company_window_days.
+  max_per_company: 3
+  company_window_days: 30
+
+  core_skills: ["your skill", "another skill"]
+  # other spellings -> one of core_skills, e.g. {"k8s": "kubernetes"}
+  skill_aliases: {}
+
+  min_ctc_lpa: 0                # jobs whose listed max salary is below this are skipped
+  skip_if_salary_unknown: false  # most LinkedIn/Indeed India listings hide salary; don't drop them
+  experience_tolerance_years: 1  # allow jobs asking up to experience_years + this as their minimum
+  allowed_locations: ["bangalore", "bengaluru", "remote", "anywhere in india", "india"]
+  min_score_to_apply: 55         # 0-100, rule-based (see app/matcher.py)
+
+platforms:
+  # order = run order. cap = max applications per day on that platform.
+  naukri:    {enabled: true, cap: 15, neo_agent: false}   # neo_agent: also harvest the Neo "Job Agent" picks
+  linkedin:  {enabled: true, cap: 8}    # most bot-hostile: lowest cap
+  instahyre: {enabled: true, cap: 10}
+  hirist:    {enabled: true, cap: 10}
+  foundit:   {enabled: true, cap: 10}
+  cutshort:  {enabled: true, cap: 8}
+  indeed:    {enabled: true, cap: 8}
+  wellfound: {enabled: true, cap: 5}
+
+automation:
+  # false = dry run: fill everything, stop before the final Submit, mark the job "ready".
+  # true  = actually submit. Flip this only after reviewing dry-run output (`python -m app.run review`).
+  submit: false
+  daily_cap_total: 40
+  min_delay_seconds_between_applications: 25
+  max_delay_seconds_between_applications: 80
+  active_hours: ["09:00", "22:00"]   # IST; runs outside this window exit without applying
+
+browser:
+  channel: chrome          # use the installed Google Chrome (better with bot checks); "" = bundled Chromium
+  headless: false          # headful is far less likely to be flagged; set true for unattended servers
+  slow_mo_ms: 0
+
+llm:
+  # Optional. Used only for free-text screening questions not covered by config/answers.yaml.
+  # If the host/model is unreachable the pipeline still runs; those questions go to manual review.
+  # OFF by default. To use it, pull a small model (`ollama pull qwen2.5:3b`), set it
+  # below and flip enabled.
+  enabled: false
+  ollama_host: "http://localhost:11434"
+  model: "qwen2.5:14b"
+  timeout_seconds: 180
+
+notify:
+  telegram: true           # needs TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in .env

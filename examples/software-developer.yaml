@@ -1,0 +1,27 @@
+# software-developer: copy these sections over the same ones in config/profile.yaml.
+resumes:
+  developer:
+    file: resumes/developer.docx
+    title_keywords: []
+  default: developer
+
+search:
+  queries: ["Software Engineer", "Backend Developer", "Full Stack Developer"]
+  locations: ["Bangalore", "Remote"]
+  posted_within_days: 7
+  max_results_per_query: 40
+
+matching:
+  title_include: ["software", "developer", "backend", "full stack", "sde"]
+  title_exclude: ["intern", "trainee", "lead", "principal", "manager", "director"]
+  core_skills: ["java", "python", "javascript", "react", "node.js", "sql", "git", "rest api", "docker", "aws"]
+  skill_aliases: {"nodejs": "node.js", "postgres": "sql", "mysql": "sql"}
+  text_exclude: ["unpaid"]
+  company_exclude: []
+  max_per_company: 3
+  company_window_days: 30
+  min_ctc_lpa: 0
+  skip_if_salary_unknown: false
+  experience_tolerance_years: 1
+  allowed_locations: ["bangalore", "bengaluru", "remote", "anywhere in india", "india"]
+  min_score_to_apply: 55

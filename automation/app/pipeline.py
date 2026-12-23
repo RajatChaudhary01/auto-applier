@@ -17,7 +17,7 @@ from datetime import datetime
 
 from app import db, matcher, notify, report, resume_files
 from app.browser import session, snapshot
-from app.config import AUTOMATION, SEARCH, MATCHING, platform_settings
+from app.config import DEFAULT_RESUME, AUTOMATION, SEARCH, MATCHING, platform_settings
 from app.db import MATCHED
 from app.models import APPLIED, READY, MANUAL, EXTERNAL, FAILED, SKIPPED
 from app.platforms import REGISTRY
@@ -148,7 +148,7 @@ def run_platform(conn, name: str, submit: bool, search: bool = True, apply: bool
                     stats["company_cap"] += 1
                     continue
             try:
-                variant, resume_path = resume_files.path_for(row["resume_variant"] or "cloud_devops")
+                variant, resume_path = resume_files.path_for(row["resume_variant"] or DEFAULT_RESUME)
                 logger.info("%s: %s %s @ %s (score %s, resume %s)", name, "APPLY" if submit else "DRY-RUN",
                             job.title, job.company, row["score"], variant)
                 res = p.apply(job, resume_path, submit)

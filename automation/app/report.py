@@ -11,7 +11,7 @@ import sqlite3
 from collections import Counter, defaultdict
 from datetime import date
 
-from app.config import DATA_DIR, DB_PATH
+from app.config import MATCHING, DATA_DIR, DB_PATH
 
 # (blocker, pattern on "status: reason", what would fix it). First match wins.
 RULES = [
@@ -30,7 +30,7 @@ RULES = [
     ("Low match score", r"score \d+ <", "Review skill keywords or min_score_to_apply."),
     ("Waiting in queue", r"^(matched|ready):", "Daily caps, or the platform has not run yet."),
 ]
-NEAR_MISS = re.compile(r"devops|sre\b|reliability|cloud|platform|infra|kubernetes|aws|azure|gcp", re.I)
+NEAR_MISS = re.compile("|".join(map(re.escape, MATCHING["title_include"])), re.I)
 
 
 def _reason(row) -> str:

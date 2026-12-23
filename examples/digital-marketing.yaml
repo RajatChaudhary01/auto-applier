@@ -1,0 +1,28 @@
+# digital-marketing: copy these sections over the same ones in config/profile.yaml.
+# Hirist and Cutshort are mostly tech boards: consider enabled: false under platforms.
+resumes:
+  marketing:
+    file: resumes/marketing.docx
+    title_keywords: []
+  default: marketing
+
+search:
+  queries: ["Digital Marketing Executive", "SEO Specialist"]
+  locations: ["Bangalore", "Remote"]
+  posted_within_days: 7
+  max_results_per_query: 40
+
+matching:
+  title_include: ["marketing", "seo", "social media", "content"]
+  title_exclude: ["intern", "trainee", "director", "head", "telecaller"]
+  core_skills: ["seo", "sem", "google ads", "google analytics", "content", "social media", "email marketing"]
+  skill_aliases: {"search engine optimization": "seo"}
+  text_exclude: ["unpaid"]
+  company_exclude: []
+  max_per_company: 3
+  company_window_days: 30
+  min_ctc_lpa: 0
+  skip_if_salary_unknown: false
+  experience_tolerance_years: 1
+  allowed_locations: ["bangalore", "bengaluru", "remote", "anywhere in india", "india"]
+  min_score_to_apply: 55
